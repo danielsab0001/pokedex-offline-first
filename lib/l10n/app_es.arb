@@ -351,5 +351,17 @@
                   "matchupDoubled": "Débil (×2)",
                   "matchupHalf": "Resiste (×0.5)",
                   "matchupQuarter": "Resiste mucho (×0.25)",
-                  "matchupImmune": "Inmune (×0)"
+                  "matchupImmune": "Inmune (×0)",
+
+                    "detailFormsTitle": "Formas",
+                    "formBase": "Forma base",
+                    "formAlolan": "Forma de Alola",
+                    "formGalarian": "Forma de Galar",
+                    "formHisuian": "Forma de Hisui",
+                    "formPaldean": "Forma de Paldea",
+                    "formMega": "Mega",
+                    "formMegaX": "Mega X",
+                    "formMegaY": "Mega Y",
+                    "formMegaZ": "Mega Z",
+                    "formGigantamax": "Gigamax"
 }

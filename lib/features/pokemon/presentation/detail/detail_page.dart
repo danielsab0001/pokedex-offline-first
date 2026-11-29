@@ -18,6 +18,7 @@ import 'package:pokedex/features/pokemon/presentation/detail/detail_stats_sectio
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_thumbnail.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
+import 'package:pokedex/features/pokemon/presentation/detail/detail_forms_selector.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_matchups_section.dart';
 
 class PokemonDetailPage extends ConsumerWidget {
@@ -98,9 +99,21 @@ class _DetailBody extends StatefulWidget {
 class _DetailBodyState extends State<_DetailBody> {
   bool _shiny = false;
 
+  /// Id de la forma elegida; null es la forma base.
+  int? _variantId;
+
   @override
   Widget build(BuildContext context) {
     final detail = widget.detail;
+    // Si la forma elegida desaparece tras una actualización, vuelve la base.
+    final variant = detail.variants
+        .where((v) => v.id == _variantId)
+        .firstOrNull;
+    final types = variant?.types ?? detail.pokemon.types;
+    final stats = variant?.stats ?? detail.stats;
+    final total = variant == null
+        ? detail.baseStatTotal
+        : variant.baseStatTotal;
 
     return SafeArea(
       top: false,
@@ -119,18 +132,24 @@ class _DetailBodyState extends State<_DetailBody> {
                     ),
                     DetailHeader(
                       pokemon: detail.pokemon,
+                      variant: variant,
                       shiny: _shiny,
                       heroOrigin: widget.heroOrigin,
                       onShinyChanged: (value) => setState(() => _shiny = value),
                     ),
-                    if (detail.stats.isNotEmpty) ...[
+                    if (detail.variants.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      DetailStatsSection(
-                        stats: detail.stats,
-                        total: detail.baseStatTotal,
+                      DetailFormsSelector(
+                        variants: detail.variants,
+                        selectedId: variant?.id,
+                        onSelected: (id) => setState(() => _variantId = id),
                       ),
                     ],
-                    DetailMatchupsSection(types: detail.pokemon.types),
+                    if (stats.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      DetailStatsSection(stats: stats, total: total),
+                    ],
+                    DetailMatchupsSection(types: types),
                     const SizedBox(height: 24),
                     if (detail.hasDetail) ...[
                       if (detail.abilities.isNotEmpty) ...[

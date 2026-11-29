@@ -6,6 +6,7 @@ import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_card.dart'
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
+import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 
 const detailArtworkSize = 260.0;
 
@@ -17,6 +18,7 @@ class DetailHeader extends ConsumerWidget {
     required this.shiny,
     required this.onShinyChanged,
     this.heroOrigin,
+    this.variant,
   });
 
   final Pokemon pokemon;
@@ -26,12 +28,17 @@ class DetailHeader extends ConsumerWidget {
   /// Desde dónde se abrió el detalle; null desactiva el Hero.
   final String? heroOrigin;
 
+  /// Forma elegida; null es la forma base. Cambia la imagen y los tipos.
+  final PokemonVariant? variant;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final name = pokemon.nameFor(Localizations.localeOf(context).languageCode);
     final buildArtwork = ref.watch(pokemonArtworkBuilderProvider);
+    final artworkId = variant?.id ?? pokemon.id;
+    final types = variant?.types ?? pokemon.types;
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 300);
@@ -57,9 +64,9 @@ class DetailHeader extends ConsumerWidget {
                 child: AnimatedSwitcher(
                   duration: switchDuration,
                   child: KeyedSubtree(
-                    key: ValueKey(shiny),
+                    key: ValueKey((artworkId, shiny)),
                     child: buildArtwork(
-                      pokemon.id,
+                      artworkId,
                       shiny: shiny,
                       size: detailArtworkSize,
                     ),
@@ -91,15 +98,13 @@ class DetailHeader extends ConsumerWidget {
             textAlign: TextAlign.center,
           ),
         ),
-        if (pokemon.types.isNotEmpty) ...[
+        if (types.isNotEmpty) ...[
           const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
-            children: [
-              for (final type in pokemon.types) TypeChip(slug: type.slug),
-            ],
+            children: [for (final type in types) TypeChip(slug: type.slug)],
           ),
         ],
       ],

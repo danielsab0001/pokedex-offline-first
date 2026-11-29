@@ -1,7 +1,9 @@
 import 'package:pokedex/core/network/json_readers.dart';
+import 'package:pokedex/features/pokemon/data/pokemon_detail_record.dart';
+import 'package:pokedex/features/pokemon/data/pokemon_json_readers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_queries.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
-import 'package:pokedex/features/pokemon/data/pokemon_detail_record.dart';
+import 'package:pokedex/features/pokemon/data/pokemon_variant_dto.dart';
 
 /// Una página ya validada de la respuesta de PokeAPI.
 class RemoteCatalogPage {
@@ -56,40 +58,17 @@ class PokemonSpeciesDto {
 
     // La consulta filtra is_default, así que llega un solo Pokémon por especie.
     final pokemons = jsonList(json, 'pokemons');
-    final types = <PokemonTypeRecord>[];
-    final statsById = <int, int>{};
-    if (pokemons.isNotEmpty) {
-      final pokemon = asJsonMap(pokemons.first, 'pokemons');
-      for (final t in jsonList(pokemon, 'pokemontypes')) {
-        final link = asJsonMap(t, 'pokemontypes');
-        final type = jsonMap(link, 'type');
-        types.add(
-          PokemonTypeRecord(
-            typeId: jsonInt(type, 'id'),
-            slug: jsonString(type, 'name'),
-            slot: jsonInt(link, 'slot'),
-          ),
-        );
-      }
-
-      for (final s in jsonOptionalList(pokemon, 'pokemonstats')) {
-        final link = asJsonMap(s, 'pokemonstats');
-        final statId =
-            pokemonStatIdsByName[jsonString(jsonMap(link, 'stat'), 'name')];
-        if (statId != null) statsById[statId] = jsonInt(link, 'base_stat');
-      }
-    }
+    final pokemon = pokemons.isEmpty
+        ? null
+        : asJsonMap(pokemons.first, 'pokemons');
 
     return PokemonSpeciesDto(
       id: jsonInt(json, 'id'),
       slug: jsonString(json, 'name'),
       generationId: jsonInt(json, 'generation_id'),
       names: names,
-      types: types,
-      stats: [
-        for (final entry in statsById.entries)
-          PokemonStatRecord(statId: entry.key, baseStat: entry.value),
-      ],
+      types: pokemon == null ? const [] : readTypes(pokemon),
+      stats: pokemon == null ? const [] : readStats(pokemon),
     );
   }
 
@@ -122,9 +101,11 @@ class PokemonDetailDto {
     this.weight,
     this.abilities = const [],
     this.eggGroups = const [],
+    this.variants = const [],
   });
 
   factory PokemonDetailDto.fromJson(Map<String, dynamic> json) {
+    final species = PokemonSpeciesDto.fromJson(json);
     int? height;
     int? weight;
     final abilities = <PokemonAbilityRecord>[];
@@ -150,12 +131,22 @@ class PokemonDetailDto {
       );
     }
 
+    final forms = [
+      for (final item in jsonOptionalList(json, 'forms'))
+        PokemonVariantDto.fromJson(asJsonMap(item, 'forms')),
+    ];
+
     return PokemonDetailDto(
-      species: PokemonSpeciesDto.fromJson(json),
+      species: species,
       height: height,
       weight: weight,
       abilities: abilities,
       eggGroups: eggGroups,
+      variants: selectableForms(
+        forms,
+        baseTypes: species.types,
+        baseStats: species.stats,
+      ),
     );
   }
 
@@ -171,6 +162,7 @@ class PokemonDetailDto {
   final int? weight;
   final List<PokemonAbilityRecord> abilities;
   final List<EggGroupRecord> eggGroups;
+  final List<PokemonVariantDto> variants;
 
   PokemonDetailRecord toRecord() {
     return PokemonDetailRecord(
@@ -179,6 +171,7 @@ class PokemonDetailDto {
       weight: weight,
       abilities: abilities,
       eggGroups: eggGroups,
+      variants: [for (final v in variants) v.toRecord()],
     );
   }
 }

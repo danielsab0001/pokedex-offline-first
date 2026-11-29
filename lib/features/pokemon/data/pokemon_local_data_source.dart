@@ -86,6 +86,9 @@ class PokemonLocalDataSource {
             _db.abilities,
             _db.pokemonEggGroups,
             _db.eggGroups,
+            _db.pokemonVariants,
+            _db.pokemonVariantTypes,
+            _db.pokemonVariantStats,
           },
         )
         .watch()
@@ -180,8 +183,58 @@ class PokemonLocalDataSource {
               slug: row.readTable(_db.eggGroups).slug,
             ),
         ],
+        variants: await _readVariants(id),
       );
     });
+  }
+
+  Future<List<PokemonVariantRecord>> _readVariants(int speciesId) async {
+    final variants =
+        await (_db.select(_db.pokemonVariants)
+              ..where((v) => v.speciesId.equals(speciesId))
+              ..orderBy([(v) => OrderingTerm.asc(v.id)]))
+            .get();
+    if (variants.isEmpty) return const [];
+    final ids = [for (final v in variants) v.id];
+
+    final typeRows =
+        await (_db.select(_db.pokemonVariantTypes).join([
+                innerJoin(
+                  _db.types,
+                  _db.types.id.equalsExp(_db.pokemonVariantTypes.typeId),
+                ),
+              ])
+              ..where(_db.pokemonVariantTypes.variantId.isIn(ids))
+              ..orderBy([OrderingTerm.asc(_db.pokemonVariantTypes.slot)]))
+            .get();
+    final statRows =
+        await (_db.select(_db.pokemonVariantStats)
+              ..where((s) => s.variantId.isIn(ids))
+              ..orderBy([(s) => OrderingTerm.asc(s.statId)]))
+            .get();
+
+    return [
+      for (final variant in variants)
+        PokemonVariantRecord(
+          id: variant.id,
+          slug: variant.slug,
+          types: [
+            for (final row in typeRows)
+              if (row.readTable(_db.pokemonVariantTypes).variantId ==
+                  variant.id)
+                PokemonTypeRecord(
+                  typeId: row.readTable(_db.types).id,
+                  slug: row.readTable(_db.types).slug,
+                  slot: row.readTable(_db.pokemonVariantTypes).slot,
+                ),
+          ],
+          stats: [
+            for (final stat in statRows)
+              if (stat.variantId == variant.id)
+                PokemonStatRecord(statId: stat.statId, baseStat: stat.baseStat),
+          ],
+        ),
+    ];
   }
 
   /// Núcleo, habilidades y egg groups en una sola transacción (RNF-RES-04).
@@ -248,7 +301,65 @@ class PokemonLocalDataSource {
               ),
             );
       }
+
+      await _saveVariants(id, detail.variants);
     });
+  }
+
+  /// Las formas se reescriben enteras; sus tipos y estadísticas caen en cascada.
+  Future<void> _saveVariants(
+    int speciesId,
+    List<PokemonVariantRecord> variants,
+  ) async {
+    await (_db.delete(
+      _db.pokemonVariants,
+    )..where((v) => v.speciesId.equals(speciesId))).go();
+
+    final slugsById = {
+      for (final v in variants)
+        for (final t in v.types) t.typeId: t.slug,
+    };
+    for (final entry in slugsById.entries) {
+      await _db
+          .into(_db.types)
+          .insertOnConflictUpdate(
+            TypesCompanion.insert(id: Value(entry.key), slug: entry.value),
+          );
+    }
+
+    for (final variant in variants) {
+      await _db
+          .into(_db.pokemonVariants)
+          .insert(
+            PokemonVariantsCompanion.insert(
+              id: Value(variant.id),
+              speciesId: speciesId,
+              slug: variant.slug,
+            ),
+          );
+      for (final type in variant.types) {
+        await _db
+            .into(_db.pokemonVariantTypes)
+            .insert(
+              PokemonVariantTypesCompanion.insert(
+                variantId: variant.id,
+                slot: type.slot,
+                typeId: type.typeId,
+              ),
+            );
+      }
+      for (final stat in variant.stats) {
+        await _db
+            .into(_db.pokemonVariantStats)
+            .insert(
+              PokemonVariantStatsCompanion.insert(
+                variantId: variant.id,
+                statId: stat.statId,
+                baseStat: stat.baseStat,
+              ),
+            );
+      }
+    }
   }
 
   Future<void> _upsert(List<PokemonRecord> page) async {

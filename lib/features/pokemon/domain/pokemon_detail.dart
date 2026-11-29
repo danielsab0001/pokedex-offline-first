@@ -86,12 +86,66 @@ class EggGroup {
   final String slug;
 }
 
+/// Total de las seis estadísticas base; null si falta alguna.
+int? baseStatTotalOf(List<PokemonStat> stats) =>
+    stats.length == StatKind.values.length
+    ? stats.fold<int>(0, (sum, stat) => sum + stat.baseStat)
+    : null;
+
+/// Qué clase de forma es, según el sufijo de su slug en PokeAPI.
+enum FormKind {
+  alolan,
+  galarian,
+  hisuian,
+  paldean,
+  mega,
+  megaX,
+  megaY,
+  megaZ,
+  gigantamax,
+  other,
+}
+
+FormKind formKindFromSlug(String slug) {
+  if (slug.endsWith('-mega-x')) return FormKind.megaX;
+  if (slug.endsWith('-mega-y')) return FormKind.megaY;
+  if (slug.endsWith('-mega-z')) return FormKind.megaZ;
+  if (slug.endsWith('-mega')) return FormKind.mega;
+  if (slug.endsWith('-gmax')) return FormKind.gigantamax;
+  if (slug.endsWith('-alola')) return FormKind.alolan;
+  if (slug.endsWith('-galar')) return FormKind.galarian;
+  if (slug.endsWith('-hisui')) return FormKind.hisuian;
+  if (slug.endsWith('-paldea')) return FormKind.paldean;
+  return FormKind.other;
+}
+
+/// Una forma distinta de la base: regional, Mega, Gigamax, etc.
+class PokemonVariant {
+  const PokemonVariant({
+    required this.id,
+    required this.slug,
+    required this.types,
+    required this.stats,
+  });
+
+  /// Id del Pokémon en PokeAPI, que también sirve para su imagen.
+  final int id;
+  final String slug;
+  final List<PokemonType> types;
+  final List<PokemonStat> stats;
+
+  FormKind get kind => formKindFromSlug(slug);
+
+  int? get baseStatTotal => baseStatTotalOf(stats);
+}
+
 class PokemonDetail {
   const PokemonDetail({
     required this.pokemon,
     required this.stats,
     this.abilities = const [],
     this.eggGroups = const [],
+    this.variants = const [],
     this.height,
     this.weight,
     this.detailSyncedAt,
@@ -101,6 +155,7 @@ class PokemonDetail {
   final List<PokemonStat> stats;
   final List<PokemonAbility> abilities;
   final List<EggGroup> eggGroups;
+  final List<PokemonVariant> variants;
 
   /// Decímetros, como los entrega PokeAPI.
   final int? height;
@@ -113,9 +168,7 @@ class PokemonDetail {
 
   bool get hasDetail => detailSyncedAt != null;
 
-  int? get baseStatTotal => stats.length == StatKind.values.length
-      ? stats.fold<int>(0, (sum, stat) => sum + stat.baseStat)
-      : null;
+  int? get baseStatTotal => baseStatTotalOf(stats);
 
   double? get heightMeters {
     final value = height;

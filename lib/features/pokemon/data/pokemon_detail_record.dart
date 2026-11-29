@@ -29,6 +29,20 @@ class EggGroupRecord {
   final String slug;
 }
 
+class PokemonVariantRecord {
+  const PokemonVariantRecord({
+    required this.id,
+    required this.slug,
+    required this.types,
+    required this.stats,
+  });
+
+  final int id;
+  final String slug;
+  final List<PokemonTypeRecord> types;
+  final List<PokemonStatRecord> stats;
+}
+
 class PokemonDetailRecord {
   const PokemonDetailRecord({
     required this.species,
@@ -36,6 +50,7 @@ class PokemonDetailRecord {
     this.weight,
     this.abilities = const [],
     this.eggGroups = const [],
+    this.variants = const [],
     this.detailSyncedAt,
   });
 
@@ -44,6 +59,7 @@ class PokemonDetailRecord {
   final int? weight;
   final List<PokemonAbilityRecord> abilities;
   final List<EggGroupRecord> eggGroups;
+  final List<PokemonVariantRecord> variants;
 
   /// Solo al leer: al guardar, la fecha la pone la base.
   final DateTime? detailSyncedAt;

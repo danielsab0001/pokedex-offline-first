@@ -54,7 +54,24 @@ const catalogPageQuery = _catalogPageBody + speciesCoreFragment;
 const _pokemonDetailBody = r'''
 query PokemonDetail($id: Int!) {
   pokemonspecies(where: {id: {_eq: $id}}) {
-    ...SpeciesCore
+        ...SpeciesCore
+    forms: pokemons(where: {is_default: {_eq: false}}, order_by: {id: asc}) {
+      id
+      name
+      pokemontypes(order_by: {slot: asc}) {
+        slot
+        type {
+          id
+          name
+        }
+      }
+      pokemonstats {
+        base_stat
+        stat {
+          name
+        }
+      }
+    }
     pokemonegggroups {
       egggroup {
         id
