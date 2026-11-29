@@ -93,6 +93,13 @@ query PokemonDetail($id: Int!) {
           }
         }
       }
+        }
+    pokemondexnumbers {
+      pokedex {
+        pokedexversiongroups {
+          version_group_id
+        }
+      }
     }
     pokemonegggroups {
       egggroup {

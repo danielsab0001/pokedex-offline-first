@@ -1,4 +1,5 @@
 import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
+import 'package:pokedex/features/pokemon/data/reference_record.dart';
 
 class PokemonAbilityRecord {
   const PokemonAbilityRecord({
@@ -91,6 +92,8 @@ class PokemonDetailRecord {
     this.eggGroups = const [],
     this.variants = const [],
     this.evolutionChain,
+    this.gameVersionGroupIds = const [],
+    this.games = const [],
     this.detailSyncedAt,
   });
 
@@ -101,6 +104,8 @@ class PokemonDetailRecord {
   final List<EggGroupRecord> eggGroups;
   final List<PokemonVariantRecord> variants;
   final EvolutionChainRecord? evolutionChain;
+  final List<int> gameVersionGroupIds;
+  final List<VersionGroupRecord> games;
 
   /// Solo al leer: al guardar, la fecha la pone la base.
   final DateTime? detailSyncedAt;

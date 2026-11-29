@@ -104,6 +104,7 @@ class PokemonDetailDto {
     this.eggGroups = const [],
     this.variants = const [],
     this.evolutionChain,
+    this.gameVersionGroupIds = const [],
   });
 
   factory PokemonDetailDto.fromJson(Map<String, dynamic> json) {
@@ -150,6 +151,7 @@ class PokemonDetailDto {
         baseStats: species.stats,
       ),
       evolutionChain: _readEvolutionChain(json),
+      gameVersionGroupIds: _readGameIds(json),
     );
   }
 
@@ -167,6 +169,7 @@ class PokemonDetailDto {
   final List<EggGroupRecord> eggGroups;
   final List<PokemonVariantDto> variants;
   final EvolutionChainDto? evolutionChain;
+  final List<int> gameVersionGroupIds;
 
   PokemonDetailRecord toRecord() {
     return PokemonDetailRecord(
@@ -177,6 +180,7 @@ class PokemonDetailDto {
       eggGroups: eggGroups,
       variants: [for (final v in variants) v.toRecord()],
       evolutionChain: evolutionChain?.toRecord(),
+      gameVersionGroupIds: gameVersionGroupIds,
     );
   }
 }
@@ -257,4 +261,19 @@ EvolutionChainDto? _readEvolutionChain(Map<String, dynamic> species) {
     members: members,
     links: links,
   );
+}
+
+/// Grupos de versión de todos los dex en que aparece la especie, sin repetir
+/// y ordenados. El dex nacional no trae ninguno.
+List<int> _readGameIds(Map<String, dynamic> species) {
+  final ids = <int>{};
+  for (final item in jsonOptionalList(species, 'pokemondexnumbers')) {
+    final pokedex = jsonMap(asJsonMap(item, 'pokemondexnumbers'), 'pokedex');
+    for (final group in jsonOptionalList(pokedex, 'pokedexversiongroups')) {
+      ids.add(
+        jsonInt(asJsonMap(group, 'pokedexversiongroups'), 'version_group_id'),
+      );
+    }
+  }
+  return ids.toList()..sort();
 }

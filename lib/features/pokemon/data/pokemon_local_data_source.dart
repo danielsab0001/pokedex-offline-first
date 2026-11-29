@@ -6,6 +6,7 @@ import 'package:pokedex/features/pokemon/data/pokemon_mapper.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
 import 'package:pokedex/features/pokemon/domain/catalog_filters.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_detail_record.dart';
+import 'package:pokedex/features/pokemon/data/reference_record.dart';
 
 class PokemonLocalDataSource {
   PokemonLocalDataSource(this._db, this._syncMetadata);
@@ -90,6 +91,8 @@ class PokemonLocalDataSource {
             _db.pokemonVariantTypes,
             _db.pokemonVariantStats,
             _db.evolutions,
+            _db.pokemonGames,
+            _db.versionGroups,
           },
         )
         .watch()
@@ -186,6 +189,7 @@ class PokemonLocalDataSource {
         ],
         variants: await _readVariants(id),
         evolutionChain: await _readEvolutionChain(pokemon.evolutionChainId),
+        games: await _readGames(id),
       );
     });
   }
@@ -281,7 +285,33 @@ class PokemonLocalDataSource {
     );
   }
 
-  /// Núcleo, habilidades, egg groups, formas y evolución en una sola
+  Future<List<VersionGroupRecord>> _readGames(int speciesId) async {
+    final groups = _db.versionGroups;
+    final rows =
+        await (_db.select(_db.pokemonGames).join([
+                innerJoin(
+                  groups,
+                  groups.id.equalsExp(_db.pokemonGames.versionGroupId),
+                ),
+              ])
+              ..where(_db.pokemonGames.speciesId.equals(speciesId))
+              ..orderBy([OrderingTerm.asc(groups.sortOrder)]))
+            .get();
+
+    return [
+      for (final row in rows)
+        VersionGroupRecord(
+          id: row.readTable(groups).id,
+          slug: row.readTable(groups).slug,
+          generationId: row.readTable(groups).generationId,
+          sortOrder: row.readTable(groups).sortOrder,
+          nameEn: row.readTable(groups).nameEn,
+          nameEs: row.readTable(groups).nameEs,
+        ),
+    ];
+  }
+
+  /// Núcleo, habilidades, egg groups, formas, evolución y juegos en una sola
   /// transacción (RNF-RES-04).
   Future<void> saveDetail(PokemonDetailRecord detail) {
     final id = detail.species.id;
@@ -349,7 +379,25 @@ class PokemonLocalDataSource {
 
       await _saveVariants(id, detail.variants);
       await _saveEvolutions(detail.evolutionChain);
+      await _saveGames(id, detail.gameVersionGroupIds);
     });
+  }
+
+  /// Los juegos en que aparece la especie, como grupos de versión.
+  Future<void> _saveGames(int speciesId, List<int> versionGroupIds) async {
+    await (_db.delete(
+      _db.pokemonGames,
+    )..where((g) => g.speciesId.equals(speciesId))).go();
+    for (final versionGroupId in versionGroupIds) {
+      await _db
+          .into(_db.pokemonGames)
+          .insert(
+            PokemonGamesCompanion.insert(
+              speciesId: speciesId,
+              versionGroupId: versionGroupId,
+            ),
+          );
+    }
   }
 
   /// Las especies de la cadena, quién evoluciona de quién y la marca de que

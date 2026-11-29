@@ -23,6 +23,7 @@ import 'package:pokedex/features/pokemon/presentation/detail/detail_evolutions_s
 import 'package:pokedex/features/pokemon/presentation/detail/detail_forms_selector.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_matchups_section.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_moves_section.dart';
+import 'package:pokedex/features/pokemon/presentation/detail/detail_games_section.dart';
 
 class PokemonDetailPage extends ConsumerWidget {
   const PokemonDetailPage({
@@ -171,6 +172,7 @@ class _DetailBodyState extends State<_DetailBody> {
                       DetailPendingNotice(
                         isRefreshing: widget.refresh.isRefreshing,
                       ),
+                    DetailGamesSection(games: detail.games),
                   ],
                 ),
               ),

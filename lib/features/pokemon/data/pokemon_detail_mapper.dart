@@ -4,6 +4,7 @@ import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/evolution_tree.dart';
+import 'package:pokedex/features/pokemon/data/moves_mapper.dart';
 
 PokemonDetail pokemonDetailFromRecord(PokemonDetailRecord record) {
   return PokemonDetail(
@@ -42,6 +43,7 @@ PokemonDetail pokemonDetailFromRecord(PokemonDetailRecord record) {
         ),
     ],
     evolutions: _evolutionTree(record.evolutionChain),
+    games: [for (final game in record.games) versionGroupFromRecord(game)],
   );
 }
 

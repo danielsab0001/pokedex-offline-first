@@ -349,5 +349,14 @@
                               "type": "String"
                             }
                           }
-                        }
+                        },
+                          "detailGamesTitle": "Appears in",
+                          "gamesGeneration": "Generation {generation}",
+                          "@gamesGeneration": {
+                            "placeholders": {
+                              "generation": {
+                                "type": "int"
+                              }
+                            }
+                          }
 }
