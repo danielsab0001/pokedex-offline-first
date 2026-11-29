@@ -22,6 +22,7 @@ import 'package:pokedex/l10n/app_localizations.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_evolutions_section.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_forms_selector.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_matchups_section.dart';
+import 'package:pokedex/features/pokemon/presentation/detail/detail_moves_section.dart';
 
 class PokemonDetailPage extends ConsumerWidget {
   const PokemonDetailPage({
@@ -171,6 +172,13 @@ class _DetailBodyState extends State<_DetailBody> {
                         isRefreshing: widget.refresh.isRefreshing,
                       ),
                   ],
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: DetailMovesSliver(
+                  pokemonId: variant?.id ?? detail.pokemon.id,
+                  speciesId: detail.pokemon.id,
                 ),
               ),
             ],

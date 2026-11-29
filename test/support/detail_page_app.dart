@@ -16,11 +16,12 @@ import 'fake_pokemon_detail_repository.dart';
 Widget detailPageApp(
   PokemonDetail detail, {
   TypeChart typeChart = const TypeChart(),
+  FakePokemonDetailRepository? repository,
 }) {
   return ProviderScope(
     overrides: [
       pokemonDetailRepositoryProvider.overrideWithValue(
-        FakePokemonDetailRepository(detail, typeChart),
+        repository ?? FakePokemonDetailRepository(detail, typeChart),
       ),
       favoritesRepositoryProvider.overrideWithValue(FakeFavoritesRepository()),
       pokemonArtworkBuilderProvider.overrideWithValue(

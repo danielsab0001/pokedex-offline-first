@@ -387,5 +387,32 @@
                       "evolutionDay": "De día",
                       "evolutionNight": "De noche",
                       "evolutionDusk": "Al atardecer",
-                      "evolutionSpecial": "Condición especial"
+                      "evolutionSpecial": "Condición especial",
+                        "detailMovesTitle": "Movimientos",
+                        "movesVersionLabel": "Versión del juego",
+                        "methodLevelUp": "Nivel",
+                        "methodMachine": "MT/MO",
+                        "methodTutor": "Tutor",
+                        "methodEgg": "Huevo",
+                        "sortByLevel": "Por nivel",
+                        "sortByName": "Por nombre",
+                        "movesLevelShort": "Nv. {level}",
+                        "@movesLevelShort": {
+                          "placeholders": {
+                            "level": {
+                              "type": "int"
+                            }
+                          }
+                        },
+                        "movesEmptyForFilter": "Sin movimientos de este tipo en esta versión.",
+                        "movesUsesBase": "Esta forma usa los movimientos de la forma base.",
+                        "movesDownloading": "Descargando movimientos…",
+                        "movesDownloadFailed": "No se pudieron descargar los movimientos: {reason}",
+                        "@movesDownloadFailed": {
+                          "placeholders": {
+                            "reason": {
+                              "type": "String"
+                            }
+                          }
+                        }
 }

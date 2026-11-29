@@ -4,6 +4,7 @@ import 'package:pokedex/core/sync/sync_error_kind.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_state.dart';
 import 'package:pokedex/features/pokemon/domain/type_matchups.dart';
+import 'package:pokedex/features/pokemon/domain/moves.dart';
 
 final pokemonDetailProvider = StreamProvider.autoDispose
     .family<PokemonDetail?, int>(
@@ -40,3 +41,28 @@ final detailStateProvider = Provider.autoDispose.family<DetailState, int>((
 final typeChartProvider = StreamProvider.autoDispose<TypeChart>(
   (ref) => ref.watch(pokemonDetailRepositoryProvider).watchTypeChart(),
 );
+
+/// Qué Pokémon (o forma) se mira y de qué especie viene.
+typedef MovesKey = ({int pokemonId, int speciesId});
+
+final moveVersionsProvider = StreamProvider.autoDispose
+    .family<MoveVersions, MovesKey>(
+      (ref, key) => ref
+          .watch(pokemonDetailRepositoryProvider)
+          .watchMoveVersions(key.pokemonId, key.speciesId),
+    );
+
+/// Solo se observa al construir la sección de movimientos, así que la
+/// descarga empieza al llegar a ella y no al abrir el detalle.
+final movesRefreshProvider = FutureProvider.autoDispose
+    .family<SyncErrorKind?, MovesKey>(
+      (ref, key) => ref
+          .watch(pokemonDetailRepositoryProvider)
+          .refreshMoves(key.pokemonId, key.speciesId),
+    );
+
+final movesProvider = StreamProvider.autoDispose
+    .family<List<MoveEntry>, MovesQuery>(
+      (ref, query) =>
+          ref.watch(pokemonDetailRepositoryProvider).watchMoves(query),
+    );

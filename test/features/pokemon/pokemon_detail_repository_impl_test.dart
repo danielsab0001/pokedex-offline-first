@@ -13,6 +13,8 @@ import 'package:pokedex/features/pokemon/data/pokemon_local_data_source.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_remote_data_source.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/data/reference_local_data_source.dart';
+import 'package:pokedex/features/pokemon/data/moves_local_data_source.dart';
+import 'package:pokedex/features/pokemon/data/moves_sync.dart';
 
 import '../../support/fake_detail_api.dart';
 
@@ -28,6 +30,7 @@ void main() {
     api = FakeDetailApi();
     final client = createPokeApiClient(httpClient: MockClient(api.handle));
     final local = PokemonLocalDataSource(db, meta);
+    final movesLocal = MovesLocalDataSource(db, meta);
     repository = PokemonDetailRepositoryImpl(
       local,
       PokemonDetailSync(
@@ -36,6 +39,12 @@ void main() {
         ApiGate(meta, maxAttempts: 1),
       ),
       ReferenceLocalDataSource(db, meta),
+      movesLocal,
+      MovesSync(
+        PokemonRemoteDataSource(client),
+        movesLocal,
+        ApiGate(meta, maxAttempts: 1),
+      ),
     );
   });
 

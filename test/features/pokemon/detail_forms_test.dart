@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/moves.dart';
 
 import '../../support/detail_page_app.dart';
 import '../../support/pokemon_detail_fixtures.dart';
 import '../../support/type_chart_fixtures.dart';
+import '../../support/fake_pokemon_detail_repository.dart';
 
 const _formStats = [
   PokemonStat(kind: StatKind.hp, baseStat: 123),
@@ -91,5 +93,31 @@ void main() {
     await _tapVisible(tester, 'Forma base');
 
     expect(find.text('123'), findsNothing);
+  });
+
+  testWidgets('elegir una forma pide los movimientos de esa forma', (
+    tester,
+  ) async {
+    final repository =
+        FakePokemonDetailRepository(_withForm(), sampleTypeChart())
+          ..moveVersions = const MoveVersions(
+            groups: [
+              VersionGroup(
+                id: 1,
+                nameEn: 'Red / Blue',
+                generationId: 1,
+                sortOrder: 3,
+              ),
+            ],
+          );
+    await tester.pumpWidget(detailPageApp(_withForm(), repository: repository));
+    await tester.pumpAndSettle();
+    expect(repository.moveQueries.last.pokemonId, 25);
+
+    await _pickAlola(tester);
+
+    final query = repository.moveQueries.last;
+    expect(query.pokemonId, 10100);
+    expect(query.speciesId, 25);
   });
 }

@@ -322,5 +322,32 @@
                       "evolutionDay": "Daytime",
                       "evolutionNight": "At night",
                       "evolutionDusk": "At dusk",
-                      "evolutionSpecial": "Special condition"
+                      "evolutionSpecial": "Special condition",
+                        "detailMovesTitle": "Moves",
+                        "movesVersionLabel": "Game version",
+                        "methodLevelUp": "Level-up",
+                        "methodMachine": "TM/HM",
+                        "methodTutor": "Tutor",
+                        "methodEgg": "Egg",
+                        "sortByLevel": "By level",
+                        "sortByName": "By name",
+                        "movesLevelShort": "Lv. {level}",
+                        "@movesLevelShort": {
+                          "placeholders": {
+                            "level": {
+                              "type": "int"
+                            }
+                          }
+                        },
+                        "movesEmptyForFilter": "No moves of this kind in this version.",
+                        "movesUsesBase": "This form uses the base form's moves.",
+                        "movesDownloading": "Downloading moves…",
+                        "movesDownloadFailed": "Couldn't download the moves: {reason}",
+                        "@movesDownloadFailed": {
+                          "placeholders": {
+                            "reason": {
+                              "type": "String"
+                            }
+                          }
+                        }
 }

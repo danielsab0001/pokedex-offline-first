@@ -47,6 +47,8 @@ import 'package:pokedex/features/trivia/domain/sprite_availability.dart';
 import 'package:pokedex/features/trivia/domain/trivia_repository.dart';
 import 'package:pokedex/features/pokemon/data/reference_local_data_source.dart';
 import 'package:pokedex/features/pokemon/data/reference_sync.dart';
+import 'package:pokedex/features/pokemon/data/moves_local_data_source.dart';
+import 'package:pokedex/features/pokemon/data/moves_sync.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.defaults();
@@ -170,11 +172,29 @@ final pokemonDetailSyncProvider = Provider<PokemonDetailSync>(
   ),
 );
 
+final movesLocalDataSourceProvider = Provider<MovesLocalDataSource>(
+  (ref) => MovesLocalDataSource(
+    ref.watch(appDatabaseProvider),
+    ref.watch(syncMetadataLocalDataSourceProvider),
+  ),
+);
+
+/// Una sola instancia: guarda qué movimientos ya se comprobaron en la sesión.
+final movesSyncProvider = Provider<MovesSync>(
+  (ref) => MovesSync(
+    ref.watch(pokemonRemoteDataSourceProvider),
+    ref.watch(movesLocalDataSourceProvider),
+    ref.watch(apiGateProvider),
+  ),
+);
+
 final pokemonDetailRepositoryProvider = Provider<PokemonDetailRepository>(
   (ref) => PokemonDetailRepositoryImpl(
     ref.watch(pokemonLocalDataSourceProvider),
     ref.watch(pokemonDetailSyncProvider),
     ref.watch(referenceLocalDataSourceProvider),
+    ref.watch(movesLocalDataSourceProvider),
+    ref.watch(movesSyncProvider),
   ),
 );
 

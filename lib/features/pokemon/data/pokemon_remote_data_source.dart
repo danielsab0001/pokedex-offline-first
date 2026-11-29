@@ -9,6 +9,7 @@ import 'package:pokedex/core/network/service_health.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_queries.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_species_dto.dart';
 import 'package:pokedex/features/pokemon/data/reference_dto.dart';
+import 'package:pokedex/features/pokemon/data/moves_dto.dart';
 
 const catalogPageSize = 100;
 
@@ -25,6 +26,7 @@ class PokemonRemoteDataSource {
   final _catalogDocument = gql(catalogPageQuery);
   final _detailDocument = gql(pokemonDetailQuery);
   final _referenceDocument = gql(referenceDataQuery);
+  final _movesDocument = gql(pokemonMovesQuery);
 
   /// Pide las especies con id mayor que [afterId] (paginación por cursor).
   /// Con [includeTotal] pide además el total de especies de PokeAPI.
@@ -69,6 +71,21 @@ class PokemonRemoteDataSource {
     });
   }
 
+  /// Los movimientos de un Pokémon o forma. Pesa mucho, de ahí su espera propia.
+  Future<MovesDto> fetchMoves(int pokemonId) {
+    return _reporting(() async {
+      final data = await _query(
+        QueryOptions(
+          document: _movesDocument,
+          variables: {'id': pokemonId},
+          fetchPolicy: FetchPolicy.noCache,
+        ),
+        wait: movesRequestTimeout,
+      );
+      return _parse(() => MovesDto.fromJson(data, pokemonId: pokemonId));
+    });
+  }
+
   /// Tabla de tipos y grupos de versión; no depende de ningún Pokémon.
   Future<ReferenceDto> fetchReferenceData() {
     return _reporting(() async {
@@ -94,12 +111,16 @@ class PokemonRemoteDataSource {
     }
   }
 
-  Future<Map<String, dynamic>> _query(QueryOptions options) async {
+  Future<Map<String, dynamic>> _query(
+    QueryOptions options, {
+    Duration? wait,
+  }) async {
+    final limit = wait ?? timeout;
     final QueryResult result;
     try {
-      result = await _client.query(options).timeout(timeout);
+      result = await _client.query(options).timeout(limit);
     } on TimeoutException {
-      throw TimeoutFailure(timeout);
+      throw TimeoutFailure(limit);
     } on SocketException {
       throw const NetworkFailure();
     } on http.ClientException {

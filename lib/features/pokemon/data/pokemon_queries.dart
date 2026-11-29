@@ -159,3 +159,27 @@ query ReferenceData {
   }
 }
 ''';
+
+/// Los movimientos de un Pokémon (o forma) en los cuatro métodos que muestra
+/// la app, con nombres solo en español e inglés.
+const pokemonMovesQuery = r'''
+query PokemonMoves($id: Int!) {
+  pokemonmove(
+    where: {pokemon_id: {_eq: $id}, move_learn_method_id: {_in: [1, 2, 3, 4]}}
+  ) {
+    move_id
+    version_group_id
+    move_learn_method_id
+    level
+    order
+    move {
+      name
+      type_id
+      movenames(where: {language_id: {_in: [7, 9]}}) {
+        language_id
+        name
+      }
+    }
+  }
+}
+''';
