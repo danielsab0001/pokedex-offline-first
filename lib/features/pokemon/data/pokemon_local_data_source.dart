@@ -89,6 +89,7 @@ class PokemonLocalDataSource {
             _db.pokemonVariants,
             _db.pokemonVariantTypes,
             _db.pokemonVariantStats,
+            _db.evolutions,
           },
         )
         .watch()
@@ -184,6 +185,7 @@ class PokemonLocalDataSource {
             ),
         ],
         variants: await _readVariants(id),
+        evolutionChain: await _readEvolutionChain(pokemon.evolutionChainId),
       );
     });
   }
@@ -237,7 +239,50 @@ class PokemonLocalDataSource {
     ];
   }
 
-  /// Núcleo, habilidades y egg groups en una sola transacción (RNF-RES-04).
+  Future<EvolutionChainRecord?> _readEvolutionChain(int? chainId) async {
+    if (chainId == null) return null;
+
+    final members =
+        await (_db.select(_db.pokemons)
+              ..where((p) => p.evolutionChainId.equals(chainId))
+              ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+            .get();
+    final links = await (_db.select(
+      _db.evolutions,
+    )..where((e) => e.toSpeciesId.isIn([for (final m in members) m.id]))).get();
+
+    return EvolutionChainRecord(
+      id: chainId,
+      members: [
+        for (final m in members)
+          PokemonRecord(
+            id: m.id,
+            nameEn: m.nameEn,
+            nameEs: m.nameEs,
+            generationId: m.generationId,
+            types: const [],
+            stats: const [],
+          ),
+      ],
+      links: [
+        for (final l in links)
+          EvolutionLinkRecord(
+            toSpeciesId: l.toSpeciesId,
+            fromSpeciesId: l.fromSpeciesId,
+            triggerKind: l.triggerKind,
+            minLevel: l.minLevel,
+            minHappiness: l.minHappiness,
+            timeOfDay: l.timeOfDay,
+            itemSlug: l.itemSlug,
+            itemNameEn: l.itemNameEn,
+            itemNameEs: l.itemNameEs,
+          ),
+      ],
+    );
+  }
+
+  /// Núcleo, habilidades, egg groups, formas y evolución en una sola
+  /// transacción (RNF-RES-04).
   Future<void> saveDetail(PokemonDetailRecord detail) {
     final id = detail.species.id;
 
@@ -303,7 +348,42 @@ class PokemonLocalDataSource {
       }
 
       await _saveVariants(id, detail.variants);
+      await _saveEvolutions(detail.evolutionChain);
     });
+  }
+
+  /// Las especies de la cadena, quién evoluciona de quién y la marca de que
+  /// el detalle ya trajo la evolución.
+  Future<void> _saveEvolutions(EvolutionChainRecord? chain) async {
+    if (chain == null) return;
+
+    // Los miembros pueden no estar todavía en el catálogo local.
+    await _upsert(chain.members);
+
+    final ids = [for (final m in chain.members) m.id];
+    await (_db.update(_db.pokemons)..where((p) => p.id.isIn(ids))).write(
+      PokemonsCompanion(evolutionChainId: Value(chain.id)),
+    );
+    await (_db.delete(
+      _db.evolutions,
+    )..where((e) => e.toSpeciesId.isIn(ids))).go();
+    for (final link in chain.links) {
+      await _db
+          .into(_db.evolutions)
+          .insert(
+            EvolutionsCompanion(
+              toSpeciesId: Value(link.toSpeciesId),
+              fromSpeciesId: Value(link.fromSpeciesId),
+              triggerKind: Value(link.triggerKind),
+              minLevel: Value(link.minLevel),
+              minHappiness: Value(link.minHappiness),
+              timeOfDay: Value(link.timeOfDay),
+              itemSlug: Value(link.itemSlug),
+              itemNameEn: Value(link.itemNameEn),
+              itemNameEs: Value(link.itemNameEs),
+            ),
+          );
+    }
   }
 
   /// Las formas se reescriben enteras; sus tipos y estadísticas caen en cascada.

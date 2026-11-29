@@ -1,6 +1,7 @@
 import 'package:pokedex/core/localization/localized_name.dart';
 import 'package:pokedex/features/pokemon/domain/effect_summary.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
+import 'package:pokedex/features/pokemon/domain/evolution_tree.dart';
 
 enum StatKind {
   hp(1),
@@ -146,6 +147,7 @@ class PokemonDetail {
     this.abilities = const [],
     this.eggGroups = const [],
     this.variants = const [],
+    this.evolutions,
     this.height,
     this.weight,
     this.detailSyncedAt,
@@ -156,6 +158,7 @@ class PokemonDetail {
   final List<PokemonAbility> abilities;
   final List<EggGroup> eggGroups;
   final List<PokemonVariant> variants;
+  final EvolutionTree? evolutions;
 
   /// Decímetros, como los entrega PokeAPI.
   final int? height;

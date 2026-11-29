@@ -3,6 +3,7 @@ import 'package:pokedex/features/pokemon/data/pokemon_mapper.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/evolution_tree.dart';
 
 PokemonDetail pokemonDetailFromRecord(PokemonDetailRecord record) {
   return PokemonDetail(
@@ -38,6 +39,37 @@ PokemonDetail pokemonDetailFromRecord(PokemonDetailRecord record) {
               PokemonType(id: type.typeId, slug: type.slug, slot: type.slot),
           ],
           stats: _stats(variant.stats),
+        ),
+    ],
+    evolutions: _evolutionTree(record.evolutionChain),
+  );
+}
+
+EvolutionTree? _evolutionTree(EvolutionChainRecord? chain) {
+  if (chain == null) return null;
+
+  return buildEvolutionTree(
+    [
+      for (final member in chain.members)
+        EvolutionSpecies(
+          id: member.id,
+          nameEn: member.nameEn,
+          nameEs: member.nameEs,
+        ),
+    ],
+    [
+      for (final link in chain.links)
+        EvolutionLink(
+          fromId: link.fromSpeciesId,
+          toId: link.toSpeciesId,
+          requirement: EvolutionRequirement(
+            trigger: evolutionTriggerFromSlug(link.triggerKind),
+            minLevel: link.minLevel,
+            minHappiness: link.minHappiness,
+            time: evolutionTimeFromSlug(link.timeOfDay),
+            itemNameEn: link.itemNameEn,
+            itemNameEs: link.itemNameEs,
+          ),
         ),
     ],
   );

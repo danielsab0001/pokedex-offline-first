@@ -4,6 +4,7 @@ import 'package:pokedex/features/pokemon/data/pokemon_json_readers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_queries.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_record.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_variant_dto.dart';
+import 'package:pokedex/features/pokemon/data/evolution_link_reader.dart';
 
 /// Una página ya validada de la respuesta de PokeAPI.
 class RemoteCatalogPage {
@@ -102,6 +103,7 @@ class PokemonDetailDto {
     this.abilities = const [],
     this.eggGroups = const [],
     this.variants = const [],
+    this.evolutionChain,
   });
 
   factory PokemonDetailDto.fromJson(Map<String, dynamic> json) {
@@ -147,6 +149,7 @@ class PokemonDetailDto {
         baseTypes: species.types,
         baseStats: species.stats,
       ),
+      evolutionChain: _readEvolutionChain(json),
     );
   }
 
@@ -163,6 +166,7 @@ class PokemonDetailDto {
   final List<PokemonAbilityRecord> abilities;
   final List<EggGroupRecord> eggGroups;
   final List<PokemonVariantDto> variants;
+  final EvolutionChainDto? evolutionChain;
 
   PokemonDetailRecord toRecord() {
     return PokemonDetailRecord(
@@ -172,6 +176,7 @@ class PokemonDetailDto {
       abilities: abilities,
       eggGroups: eggGroups,
       variants: [for (final v in variants) v.toRecord()],
+      evolutionChain: evolutionChain?.toRecord(),
     );
   }
 }
@@ -206,4 +211,50 @@ String? _firstText(Map<String, dynamic> json, String listKey, String field) {
     if (text is String && text.trim().isNotEmpty) return text.trim();
   }
   return null;
+}
+
+/// La cadena evolutiva de la especie: sus miembros y cómo se llega a cada uno.
+class EvolutionChainDto {
+  const EvolutionChainDto({
+    required this.id,
+    required this.members,
+    required this.links,
+  });
+
+  final int id;
+  final List<PokemonSpeciesDto> members;
+  final List<EvolutionLinkRecord> links;
+
+  EvolutionChainRecord toRecord() {
+    return EvolutionChainRecord(
+      id: id,
+      members: [for (final member in members) member.toRecord()],
+      links: links,
+    );
+  }
+}
+
+EvolutionChainDto? _readEvolutionChain(Map<String, dynamic> species) {
+  final chain = species['evolutionchain'];
+  if (chain == null) return null;
+  final chainJson = asJsonMap(chain, 'evolutionchain');
+
+  final members = <PokemonSpeciesDto>[];
+  final links = <EvolutionLinkRecord>[];
+  for (final item in jsonList(chainJson, 'pokemonspecies')) {
+    final json = asJsonMap(item, 'pokemonspecies');
+    final member = PokemonSpeciesDto.fromJson(json);
+    members.add(member);
+
+    final fromId = jsonOptionalInt(json, 'evolves_from_species_id');
+    if (fromId != null) {
+      links.add(readEvolutionLink(json, fromId: fromId, toId: member.id));
+    }
+  }
+
+  return EvolutionChainDto(
+    id: jsonInt(chainJson, 'id'),
+    members: members,
+    links: links,
+  );
 }

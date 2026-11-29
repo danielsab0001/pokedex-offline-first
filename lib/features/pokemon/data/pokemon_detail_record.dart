@@ -43,6 +43,45 @@ class PokemonVariantRecord {
   final List<PokemonStatRecord> stats;
 }
 
+class EvolutionLinkRecord {
+  const EvolutionLinkRecord({
+    required this.toSpeciesId,
+    required this.fromSpeciesId,
+    required this.triggerKind,
+    this.minLevel,
+    this.minHappiness,
+    this.timeOfDay,
+    this.itemSlug,
+    this.itemNameEn,
+    this.itemNameEs,
+  });
+
+  final int toSpeciesId;
+  final int fromSpeciesId;
+
+  /// Slug del disparador en PokeAPI (level-up, use-item, trade...).
+  final String triggerKind;
+  final int? minLevel;
+  final int? minHappiness;
+  final String? timeOfDay;
+  final String? itemSlug;
+  final String? itemNameEn;
+  final String? itemNameEs;
+}
+
+/// Al guardar trae las especies completas; al leer, solo su identidad.
+class EvolutionChainRecord {
+  const EvolutionChainRecord({
+    required this.id,
+    required this.members,
+    required this.links,
+  });
+
+  final int id;
+  final List<PokemonRecord> members;
+  final List<EvolutionLinkRecord> links;
+}
+
 class PokemonDetailRecord {
   const PokemonDetailRecord({
     required this.species,
@@ -51,6 +90,7 @@ class PokemonDetailRecord {
     this.abilities = const [],
     this.eggGroups = const [],
     this.variants = const [],
+    this.evolutionChain,
     this.detailSyncedAt,
   });
 
@@ -60,6 +100,7 @@ class PokemonDetailRecord {
   final List<PokemonAbilityRecord> abilities;
   final List<EggGroupRecord> eggGroups;
   final List<PokemonVariantRecord> variants;
+  final EvolutionChainRecord? evolutionChain;
 
   /// Solo al leer: al guardar, la fecha la pone la base.
   final DateTime? detailSyncedAt;

@@ -363,5 +363,29 @@
                     "formMegaX": "Mega X",
                     "formMegaY": "Mega Y",
                     "formMegaZ": "Mega Z",
-                    "formGigantamax": "Gigamax"
+                    "formGigantamax": "Gigamax",
+                      "detailEvolutionsTitle": "Evolución",
+                      "evolutionNone": "No evoluciona",
+                      "evolutionLevel": "Nivel {level}",
+                      "@evolutionLevel": {
+                        "placeholders": {
+                          "level": {
+                            "type": "int"
+                          }
+                        }
+                      },
+                      "evolutionUseItem": "Usar {item}",
+                      "@evolutionUseItem": {
+                        "placeholders": {
+                          "item": {
+                            "type": "String"
+                          }
+                        }
+                      },
+                      "evolutionTrade": "Intercambio",
+                      "evolutionFriendship": "Amistad",
+                      "evolutionDay": "De día",
+                      "evolutionNight": "De noche",
+                      "evolutionDusk": "Al atardecer",
+                      "evolutionSpecial": "Condición especial"
 }

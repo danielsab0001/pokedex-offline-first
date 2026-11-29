@@ -1,17 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex/app/di/providers.dart';
-import 'package:pokedex/features/connectivity/domain/connectivity_models.dart';
-import 'package:pokedex/features/connectivity/presentation/connectivity_providers.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
-import 'package:pokedex/features/pokemon/presentation/detail/detail_page.dart';
-import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
-import 'package:pokedex/l10n/app_localizations.dart';
 
-import '../../support/fake_favorites_repository.dart';
-import '../../support/fake_pokemon_detail_repository.dart';
+import '../../support/detail_page_app.dart';
 import '../../support/pokemon_detail_fixtures.dart';
 import '../../support/type_chart_fixtures.dart';
 
@@ -49,34 +40,6 @@ PokemonDetail _withForm() {
   );
 }
 
-Widget _app(PokemonDetail detail) {
-  return ProviderScope(
-    overrides: [
-      pokemonDetailRepositoryProvider.overrideWithValue(
-        FakePokemonDetailRepository(detail, sampleTypeChart()),
-      ),
-      favoritesRepositoryProvider.overrideWithValue(FakeFavoritesRepository()),
-      pokemonArtworkBuilderProvider.overrideWithValue(
-        (id, {required shiny, required size}) =>
-            SizedBox.square(dimension: size),
-      ),
-      connectivityIndicatorProvider.overrideWithValue(
-        const ConnectivityIndicator(
-          kind: IndicatorKind.online,
-          availability: ServiceAvailability.online,
-          activity: SyncActivity.idle,
-        ),
-      ),
-    ],
-    child: const MaterialApp(
-      locale: Locale('es'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: PokemonDetailPage(pokemonId: 25),
-    ),
-  );
-}
-
 /// Sin el pump, el tap calcula la posición de antes de desplazar.
 Future<void> _tapVisible(WidgetTester tester, String text) async {
   await tester.ensureVisible(find.text(text));
@@ -93,7 +56,7 @@ void main() {
   setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
 
   testWidgets('sin formas no aparece el selector', (tester) async {
-    await tester.pumpWidget(_app(sampleDetail()));
+    await tester.pumpWidget(detailPageApp(sampleDetail()));
     await tester.pumpAndSettle();
 
     expect(find.text('Formas'), findsNothing);
@@ -102,7 +65,9 @@ void main() {
   testWidgets('elegir una forma cambia las estadísticas y los matchups', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(_withForm()));
+    await tester.pumpWidget(
+      detailPageApp(_withForm(), typeChart: sampleTypeChart()),
+    );
     await tester.pumpAndSettle();
     expect(find.text('123'), findsNothing);
 
@@ -116,7 +81,9 @@ void main() {
   testWidgets('volver a la forma base restaura las estadísticas', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(_withForm()));
+    await tester.pumpWidget(
+      detailPageApp(_withForm(), typeChart: sampleTypeChart()),
+    );
     await tester.pumpAndSettle();
     await _pickAlola(tester);
     expect(find.text('123'), findsOneWidget);

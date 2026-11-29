@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pokedex/core/sync/sync_error_kind.dart';
 import 'package:pokedex/core/widgets/state_message.dart';
 import 'package:pokedex/features/connectivity/presentation/indicator_app_bar.dart';
@@ -18,6 +19,7 @@ import 'package:pokedex/features/pokemon/presentation/detail/detail_stats_sectio
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_thumbnail.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
+import 'package:pokedex/features/pokemon/presentation/detail/detail_evolutions_section.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_forms_selector.dart';
 import 'package:pokedex/features/pokemon/presentation/detail/detail_matchups_section.dart';
 
@@ -150,6 +152,13 @@ class _DetailBodyState extends State<_DetailBody> {
                       DetailStatsSection(stats: stats, total: total),
                     ],
                     DetailMatchupsSection(types: types),
+                    DetailEvolutionsSection(
+                      tree: detail.evolutions,
+                      currentId: detail.pokemon.id,
+                      onOpen: (id) => context.push(
+                        pokemonDetailLocation(id, origin: widget.heroOrigin),
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     if (detail.hasDetail) ...[
                       if (detail.abilities.isNotEmpty) ...[

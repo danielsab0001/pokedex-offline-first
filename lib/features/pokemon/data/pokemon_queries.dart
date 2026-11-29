@@ -71,6 +71,28 @@ query PokemonDetail($id: Int!) {
           name
         }
       }
+        }
+    evolutionchain {
+      id
+      pokemonspecies(order_by: {id: asc}) {
+        ...SpeciesCore
+        evolves_from_species_id
+        pokemonevolutions {
+          evolutiontrigger {
+            name
+          }
+          min_level
+          min_happiness
+          time_of_day
+          item {
+            name
+            itemnames(where: {language_id: {_in: [7, 9]}}) {
+              language_id
+              name
+            }
+          }
+        }
+      }
     }
     pokemonegggroups {
       egggroup {

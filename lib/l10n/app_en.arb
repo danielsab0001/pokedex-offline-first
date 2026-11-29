@@ -298,5 +298,29 @@
                     "formMegaX": "Mega X",
                     "formMegaY": "Mega Y",
                     "formMegaZ": "Mega Z",
-                    "formGigantamax": "Gigantamax"
+                    "formGigantamax": "Gigantamax",
+                      "detailEvolutionsTitle": "Evolution",
+                      "evolutionNone": "Does not evolve",
+                      "evolutionLevel": "Level {level}",
+                      "@evolutionLevel": {
+                        "placeholders": {
+                          "level": {
+                            "type": "int"
+                          }
+                        }
+                      },
+                      "evolutionUseItem": "Use {item}",
+                      "@evolutionUseItem": {
+                        "placeholders": {
+                          "item": {
+                            "type": "String"
+                          }
+                        }
+                      },
+                      "evolutionTrade": "Trade",
+                      "evolutionFriendship": "Friendship",
+                      "evolutionDay": "Daytime",
+                      "evolutionNight": "At night",
+                      "evolutionDusk": "At dusk",
+                      "evolutionSpecial": "Special condition"
 }
