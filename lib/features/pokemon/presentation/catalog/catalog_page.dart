@@ -32,7 +32,7 @@ class CatalogPage extends ConsumerWidget {
         actions: [
           if (debugToolsEnabled)
             IconButton(
-              tooltip: 'Herramientas de depuración',
+              tooltip: l10n.debugToolsTooltip,
               icon: const Icon(Icons.bug_report_outlined),
               onPressed: () => context.push('/debug'),
             ),

@@ -17,6 +17,8 @@ Widget detailPageApp(
   PokemonDetail detail, {
   TypeChart typeChart = const TypeChart(),
   FakePokemonDetailRepository? repository,
+  double textScale = 1,
+  ThemeData? theme,
 }) {
   return ProviderScope(
     overrides: [
@@ -36,11 +38,17 @@ Widget detailPageApp(
         ),
       ),
     ],
-    child: const MaterialApp(
-      locale: Locale('es'),
+    child: MaterialApp(
+      theme: theme,
+      locale: const Locale('es'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: PokemonDetailPage(pokemonId: 25),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: const PokemonDetailPage(pokemonId: 25),
     ),
   );
 }

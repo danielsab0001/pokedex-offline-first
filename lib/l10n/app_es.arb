@@ -417,11 +417,12 @@
                         },
                           "detailGamesTitle": "Aparece en",
                           "gamesGeneration": "Generación {generation}",
-                          "@gamesGeneration": {
-                            "placeholders": {
-                              "generation": {
-                                "type": "int"
+                            "@gamesGeneration": {
+                              "placeholders": {
+                                "generation": {
+                                  "type": "int"
+                                }
                               }
-                            }
+                            },
+                            "debugToolsTooltip": "Herramientas de depuración"
                           }
-}

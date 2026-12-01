@@ -85,6 +85,7 @@ Widget appFor({
   CatalogState? forcedState,
   Locale locale = const Locale('es'),
   double textScale = 1,
+  ThemeData? theme,
 }) {
   return ProviderScope(
     overrides: [
@@ -110,6 +111,7 @@ Widget appFor({
       ),
     ],
     child: MaterialApp(
+      theme: theme,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

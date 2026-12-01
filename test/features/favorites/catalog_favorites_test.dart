@@ -12,7 +12,9 @@ import 'package:pokedex/features/pokemon/presentation/catalog/catalog_state.dart
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_thumbnail.dart';
 import 'package:pokedex/l10n/app_localizations.dart';
 
+import '../../support/fake_catalog_filters_repository.dart';
 import '../../support/fake_favorites_repository.dart';
+import '../../support/fake_filtering_pokemon_repository.dart';
 
 Widget _app(FakeFavoritesRepository repo) {
   const pokemons = [
@@ -31,6 +33,13 @@ Widget _app(FakeFavoritesRepository repo) {
         const CatalogContent(pokemons: pokemons, hasMore: false),
       ),
       favoritesRepositoryProvider.overrideWithValue(repo),
+      // Sin estos dos la pantalla abre una base de datos real.
+      pokemonRepositoryProvider.overrideWithValue(
+        FakeFilteringPokemonRepository(pokemons),
+      ),
+      catalogFiltersRepositoryProvider.overrideWithValue(
+        FakeCatalogFiltersRepository(),
+      ),
       pokemonThumbnailBuilderProvider.overrideWithValue(
         (id, size) => SizedBox.square(dimension: size),
       ),

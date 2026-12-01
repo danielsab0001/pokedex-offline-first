@@ -358,5 +358,6 @@
                                 "type": "int"
                               }
                             }
-                          }
+                          },
+                            "debugToolsTooltip": "Debug tools"
 }
