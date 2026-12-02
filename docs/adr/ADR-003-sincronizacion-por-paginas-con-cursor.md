@@ -54,3 +54,21 @@ Paginación por cursor, con páginas de 100, y guardado página por página.
 - Si PokeAPI elimina una especie, la app no la borra: esa limpieza queda
   pendiente.
 - Todavía no hay sincronización periódica ni al abrir el detalle de un Pokémon.
+
+## Actualización (versión 7 del esquema)
+
+El texto de arriba se conserva como se escribió. Tres frases ya no son ciertas:
+
+- «Mientras no existan reintentos con espera creciente…»: ya existen. Los
+  reintentos, la pausa por 429 y el presupuesto de llamadas viven en `ApiGate`
+  (ADR-006). El cursor sigue sin avanzar si una página falla.
+- «Todavía no hay sincronización periódica ni al abrir el detalle»: ya hay las
+  dos (ADR-007).
+- «Cada arranque posterior gasta una» llamada: ahora son dos, una página de
+  verificación y la referencia (ADR-009). Una instalación limpia gasta unas 12.
+
+Además, el catálogo ya no es lo único que se sincroniza. La referencia, el
+detalle de cada especie y los movimientos son flujos aparte, con su propia
+transacción; el paso a paso está en `docs/arquitectura.md`, sección 4. Lo que
+sigue valiendo de esta decisión es el cursor, la transacción por página y el
+`SingleFlight`, que ahora también protege al detalle y a los movimientos.

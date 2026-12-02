@@ -44,3 +44,22 @@ La tercera opción.
 - Si PokeAPI elimina una especie, la app no la borra de la base.
 - La comprobación completa (unas 11 llamadas) existe solo como herramienta de
   depuración.
+
+## Actualización (versión 7 del esquema)
+
+El texto de arriba se conserva como se escribió. Lo que cambió:
+
+- La pantalla de detalle ya existe y hace el refresco por especie: al abrirla,
+  `detailRefreshProvider` pide una comprobación con una llamada, y al cerrarla se
+  descarta, así que cada apertura vuelve a comprobar. Además de restaurar el
+  núcleo de la especie, descarga lo que solo necesita esa pantalla (habilidades,
+  formas, evolución y juegos). «Restaurar desde PokeAPI» sigue en las
+  herramientas de depuración.
+- Cada comprobación periódica cuesta ahora dos llamadas, no una: la página de 100
+  y la referencia, que se pide completa en cada disparo (ADR-009). El recorrido
+  del catálogo sigue siendo de unas 3 horas.
+- Los movimientos se comprueban la primera vez que se piden y una vez por sesión
+  y por Pokémon o forma, para restaurar lo alterado (OF-19). No dependen del
+  calendario de 15 minutos (ADR-011).
+- La prueba de datos del usuario sigue con siete casos, y uno de ellos es ahora
+  el refresco del detalle de una especie.

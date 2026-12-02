@@ -47,3 +47,22 @@ Se eligió la segunda opción.
   Hoy es lo único que se sincroniza; si se sincronizara algo más, habría que
   generalizar ese contrato.
 - `core/` puede convertirse en un cajón de sastre si no se vigila.
+
+## Actualización (versión 7 del esquema)
+
+El texto de arriba se conserva como se escribió. Lo que cambió desde entonces:
+
+- Las funcionalidades ya no son tres. Hoy hay cuatro de producto: `pokemon`
+  (catálogo, detalle y tarjeta para compartir), `favorites`, `connectivity` y
+  `trivia`; y una de apoyo, `debug_tools`, que solo existe en modo debug.
+- Cada una sigue con sus tres capas (`presentation`, `domain` y `data`).
+- Se añadió una regla con su test: solo `app/` y `features/debug_tools/` pueden
+  conocer las herramientas de depuración
+  (`test/architecture/debug_tools_isolation_test.dart`).
+- La consecuencia sobre conectividad quedó a medias: hoy se sincronizan cuatro
+  cosas (catálogo, referencia, detalle y movimientos), pero el indicador solo
+  mira `catalog_index` y `catalog_verify`. Las llamadas de las otras tres sí
+  alimentan `ServiceHealth`, así que la disponibilidad del servicio las cuenta.
+  La actividad «Sincronizando» no.
+- Se mantiene el resto: Riverpod sin generación de código, providers en
+  `app/di`, y el test de capas que solo ve imports directos.
